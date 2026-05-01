@@ -5,6 +5,7 @@ import { Bed, Bath, Square, MapPin, ArrowLeft, X, Phone, Mail, Calendar, DollarS
 import { Button } from "@/components/ui/button";
 import { properties } from "@/data/properties";
 import { PropertyCard } from "@/components/PropertyCard";
+import { MortgageCalculator } from "@/components/MortgageCalculator";
 
 type ModalType = "contact" | "schedule" | "offer" | null;
 
@@ -375,6 +376,12 @@ export default function PropertyDetail() {
                   </div>
                 </div>
               </section>
+
+              {/* Mortgage / Affordability Calculator */}
+              <MortgageCalculator
+                propertyPrice={property.price}
+                listingType={property.type}
+              />
 
             </motion.div>
           </div>
