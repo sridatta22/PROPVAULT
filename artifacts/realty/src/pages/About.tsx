@@ -74,7 +74,7 @@ export default function About() {
       </section>
 
       {/* Mission split */}
-      <section className="py-20 px-6 bg-card/20 border-y border-white/5">
+      <section className="py-20 px-6 bg-muted/40 border-y border-border">
         <div className="container mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <motion.div
@@ -113,7 +113,7 @@ export default function About() {
                   </div>
                   <div className="flex-shrink-0 flex flex-col items-center">
                     <div className="w-3 h-3 rounded-full bg-primary mt-0.5" />
-                    <div className="w-px flex-1 bg-white/10 mt-2" />
+                    <div className="w-px flex-1 bg-border mt-2" />
                   </div>
                   <p className="text-muted-foreground text-sm leading-relaxed pb-4">{m.event}</p>
                 </motion.div>
@@ -147,7 +147,7 @@ export default function About() {
               <motion.div
                 key={v.title}
                 variants={itemVariants}
-                className="bg-card border border-white/5 hover:border-primary/30 rounded-2xl p-8 transition-all duration-300 group"
+                className="bg-card border border-border hover:border-primary/30 rounded-2xl p-8 transition-all duration-300 group"
               >
                 <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-colors">
                   <v.icon size={24} className="text-primary" />
@@ -161,7 +161,7 @@ export default function About() {
       </section>
 
       {/* Team */}
-      <section className="py-24 px-6 bg-card/20 border-y border-white/5">
+      <section className="py-24 px-6 bg-muted/40 border-y border-border">
         <div className="container mx-auto">
           <motion.div
             className="text-center mb-16"
@@ -190,7 +190,7 @@ export default function About() {
                   <img
                     src={member.avatar}
                     alt={member.name}
-                    className="w-full h-full rounded-full object-cover border-2 border-white/10 group-hover:border-primary/50 transition-colors duration-300"
+                    className="w-full h-full rounded-full object-cover border-2 border-border group-hover:border-primary/50 transition-colors duration-300"
                   />
                   <div className="absolute inset-0 rounded-full bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 </div>
@@ -225,7 +225,7 @@ export default function About() {
                 </Button>
               </Link>
               <Link href="/sell">
-                <Button variant="outline" className="rounded-full border-white/20 text-foreground hover:bg-white/5 font-bold px-10 h-14 text-lg">
+                <Button variant="outline" className="rounded-full border-border text-foreground hover:bg-muted font-bold px-10 h-14 text-lg">
                   List Your Property
                 </Button>
               </Link>

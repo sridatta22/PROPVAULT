@@ -68,7 +68,7 @@ export default function Sell() {
           <p className="text-xl text-muted-foreground mb-8 leading-relaxed">
             Your property has been submitted for review. Our team will contact you within 24 hours to finalize your listing.
           </p>
-          <div className="bg-card border border-white/5 rounded-2xl p-6 mb-8 text-left space-y-3">
+          <div className="bg-card border border-border rounded-2xl p-6 mb-8 text-left space-y-3">
             {[
               "Review your listing details",
               "Professional photography coordination",
@@ -131,7 +131,7 @@ export default function Sell() {
                 <motion.div
                   key={step.title}
                   variants={itemVariants}
-                  className="flex items-start gap-5 bg-card border border-white/5 rounded-2xl p-6 hover:border-primary/30 transition-all"
+                  className="flex items-start gap-5 bg-card border border-border rounded-2xl p-6 hover:border-primary/30 transition-all"
                 >
                   <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center flex-shrink-0">
                     <step.icon size={22} className="text-primary" />
@@ -151,7 +151,7 @@ export default function Sell() {
       </section>
 
       {/* Listing Form */}
-      <section className="py-20 px-6 bg-card/20 border-y border-white/5">
+      <section className="py-20 px-6 bg-muted/40 border-y border-border">
         <div className="container mx-auto max-w-3xl">
           <motion.div
             className="text-center mb-12"
@@ -165,7 +165,7 @@ export default function Sell() {
 
           <motion.form
             onSubmit={handleSubmit}
-            className="bg-card border border-white/5 rounded-3xl p-8 md:p-12 space-y-8"
+            className="bg-card border border-border rounded-3xl p-8 md:p-12 space-y-8"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -180,7 +180,7 @@ export default function Sell() {
                     type="button"
                     onClick={() => setListingType(t)}
                     className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all ${
-                      listingType === t ? "bg-primary text-white" : "border border-white/10 text-muted-foreground hover:text-foreground"
+                      listingType === t ? "bg-primary text-white" : "border-2 border-border text-muted-foreground hover:text-foreground"
                     }`}
                     data-testid={`listing-type-${t}`}
                   >
@@ -202,7 +202,7 @@ export default function Sell() {
                     className={`flex flex-col items-center gap-2 py-4 rounded-xl text-xs font-semibold transition-all ${
                       selectedType === pt.label
                         ? "bg-primary/20 border border-primary/50 text-primary"
-                        : "border border-white/5 text-muted-foreground hover:border-white/20 hover:text-foreground"
+                        : "border border-border text-muted-foreground hover:border-border hover:text-foreground"
                     }`}
                     data-testid={`prop-type-${pt.label.toLowerCase()}`}
                   >
@@ -223,7 +223,7 @@ export default function Sell() {
                   value={form.address}
                   onChange={(e) => setForm({ ...form, address: e.target.value })}
                   placeholder="123 Ocean Drive"
-                  className="w-full bg-background/60 border border-white/10 focus:border-primary rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition-colors text-sm"
+                  className="w-full bg-background border-2 border-border focus:border-primary rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition-colors text-sm"
                 />
               </div>
               <div>
@@ -234,7 +234,7 @@ export default function Sell() {
                   value={form.city}
                   onChange={(e) => setForm({ ...form, city: e.target.value })}
                   placeholder="Malibu, CA"
-                  className="w-full bg-background/60 border border-white/10 focus:border-primary rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition-colors text-sm"
+                  className="w-full bg-background border-2 border-border focus:border-primary rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition-colors text-sm"
                 />
               </div>
             </div>
@@ -255,7 +255,7 @@ export default function Sell() {
                     value={form[field.key as keyof typeof form]}
                     onChange={(e) => setForm({ ...form, [field.key]: e.target.value })}
                     placeholder={field.placeholder}
-                    className="w-full bg-background/60 border border-white/10 focus:border-primary rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition-colors text-sm"
+                    className="w-full bg-background border-2 border-border focus:border-primary rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition-colors text-sm"
                   />
                 </div>
               ))}
@@ -270,7 +270,7 @@ export default function Sell() {
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
                 placeholder="Describe your property — unique features, renovations, views, neighborhood highlights..."
-                className="w-full bg-background/60 border border-white/10 focus:border-primary rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition-colors text-sm resize-none"
+                className="w-full bg-background border-2 border-border focus:border-primary rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition-colors text-sm resize-none"
               />
             </div>
 
@@ -291,7 +291,7 @@ export default function Sell() {
                       value={form[field.key as keyof typeof form]}
                       onChange={(e) => setForm({ ...form, [field.key]: e.target.value })}
                       placeholder={field.placeholder}
-                      className="w-full bg-background/60 border border-white/10 focus:border-primary rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition-colors text-sm"
+                      className="w-full bg-background border-2 border-border focus:border-primary rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition-colors text-sm"
                     />
                   </div>
                 ))}

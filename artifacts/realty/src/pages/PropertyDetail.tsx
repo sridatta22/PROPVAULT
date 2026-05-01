@@ -1,27 +1,34 @@
 import { useState } from "react";
 import { useParams, Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { Bed, Bath, Square, MapPin, ArrowLeft, X, Phone, Mail, Calendar, DollarSign, Heart, Share2, CheckCircle } from "lucide-react";
+import { Bed, Bath, Square, MapPin, ArrowLeft, X, Phone, Mail, Calendar, DollarSign, Heart, Share2, CheckCircle, Tag, Key, Star, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { properties } from "@/data/properties";
 import { PropertyCard } from "@/components/PropertyCard";
 
 type ModalType = "contact" | "schedule" | "offer" | null;
 
-const amenities = [
-  "Gourmet Kitchen", "Smart Home System", "Private Pool", "Home Theater",
-  "Wine Cellar", "Gym/Fitness Room", "Outdoor Entertaining", "3-Car Garage",
-  "Solar Panels", "Security System",
+const AMENITIES = [
+  { icon: "🍳", label: "Gourmet Kitchen" },
+  { icon: "🏠", label: "Smart Home System" },
+  { icon: "🏊", label: "Private Pool" },
+  { icon: "🎬", label: "Home Theater" },
+  { icon: "🍷", label: "Wine Cellar" },
+  { icon: "🏋️", label: "Gym & Fitness Room" },
+  { icon: "🌿", label: "Outdoor Entertaining" },
+  { icon: "🚗", label: "3-Car Garage" },
+  { icon: "☀️", label: "Solar Panels" },
+  { icon: "🔒", label: "Security System" },
 ];
 
 function ContactModal({ type, propertyTitle, onClose }: { type: ModalType; propertyTitle: string; onClose: () => void }) {
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
 
-  const titles: Record<Exclude<ModalType, null>, string> = {
-    contact: "Contact Owner",
-    schedule: "Schedule a Viewing",
-    offer: "Make an Offer",
+  const config: Record<Exclude<ModalType, null>, { title: string; cta: string; icon: React.ElementType }> = {
+    contact: { title: "Contact the Owner", cta: "Send Message", icon: Mail },
+    schedule: { title: "Book a Viewing", cta: "Confirm Booking", icon: Calendar },
+    offer: { title: "Make an Offer", cta: "Submit My Offer", icon: DollarSign },
   };
 
   function handleSubmit(e: React.FormEvent) {
@@ -31,16 +38,21 @@ function ContactModal({ type, propertyTitle, onClose }: { type: ModalType; prope
 
   if (!type) return null;
 
+  const { title, cta, icon: Icon } = config[type];
+
   return (
     <motion.div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
     >
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
       <motion.div
-        className="relative bg-card border border-white/10 rounded-3xl p-8 w-full max-w-lg z-10"
+        className="relative bg-card border border-border rounded-3xl p-8 w-full max-w-lg z-10 shadow-2xl"
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
@@ -48,9 +60,10 @@ function ContactModal({ type, propertyTitle, onClose }: { type: ModalType; prope
       >
         <button
           onClick={onClose}
-          className="absolute top-6 right-6 text-muted-foreground hover:text-foreground transition-colors"
+          className="absolute top-5 right-5 w-9 h-9 rounded-full bg-muted hover:bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+          aria-label="Close dialog"
         >
-          <X size={20} />
+          <X size={18} />
         </button>
 
         {submitted ? (
@@ -60,100 +73,133 @@ function ContactModal({ type, propertyTitle, onClose }: { type: ModalType; prope
               animate={{ scale: 1 }}
               transition={{ type: "spring", stiffness: 300 }}
             >
-              <CheckCircle size={64} className="text-primary mx-auto mb-6" />
+              <div className="w-20 h-20 rounded-full bg-green-50 border-2 border-green-200 flex items-center justify-center mx-auto mb-6">
+                <CheckCircle size={40} className="text-green-600" />
+              </div>
             </motion.div>
-            <h3 className="text-2xl font-bold text-foreground mb-3">Request Sent</h3>
-            <p className="text-muted-foreground mb-6">
-              We'll connect you with the owner of <span className="text-foreground font-medium">{propertyTitle}</span> shortly.
+            <h3 className="text-2xl font-bold text-foreground mb-2">Request Sent!</h3>
+            <p className="text-muted-foreground mb-6 text-sm leading-relaxed">
+              We'll connect you with the owner of <strong className="text-foreground">{propertyTitle}</strong> within 24 hours.
             </p>
-            <Button onClick={onClose} className="rounded-full bg-primary text-white px-8">
-              Close
+            <Button onClick={onClose} className="rounded-full bg-primary text-white px-10 h-11">
+              Done
             </Button>
           </div>
         ) : (
           <>
-            <h3 className="text-2xl font-bold text-foreground mb-2">{titles[type]}</h3>
-            <p className="text-muted-foreground text-sm mb-8">{propertyTitle}</p>
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <Icon size={20} className="text-primary" />
+              </div>
+              <div>
+                <h3 id="modal-title" className="text-xl font-bold text-foreground">{title}</h3>
+                <p className="text-muted-foreground text-xs line-clamp-1">{propertyTitle}</p>
+              </div>
+            </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs text-muted-foreground uppercase tracking-wider mb-2 block">Full Name</label>
+                  <label htmlFor="modal-name" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">
+                    Full Name <span className="text-destructive">*</span>
+                  </label>
                   <input
+                    id="modal-name"
                     required
                     type="text"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    placeholder="John Doe"
-                    className="w-full bg-background/60 border border-white/10 focus:border-primary rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition-colors text-sm"
+                    placeholder="Jane Smith"
+                    className="w-full bg-background border-2 border-border focus:border-primary rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition-colors text-sm"
                     data-testid="modal-name"
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-muted-foreground uppercase tracking-wider mb-2 block">Phone</label>
+                  <label htmlFor="modal-phone" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">
+                    Phone
+                  </label>
                   <input
+                    id="modal-phone"
                     type="tel"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                     placeholder="+1 (555) 000-0000"
-                    className="w-full bg-background/60 border border-white/10 focus:border-primary rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition-colors text-sm"
+                    className="w-full bg-background border-2 border-border focus:border-primary rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition-colors text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs text-muted-foreground uppercase tracking-wider mb-2 block">Email</label>
+                <label htmlFor="modal-email" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">
+                  Email Address <span className="text-destructive">*</span>
+                </label>
                 <input
+                  id="modal-email"
                   required
                   type="email"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  placeholder="john@example.com"
-                  className="w-full bg-background/60 border border-white/10 focus:border-primary rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition-colors text-sm"
+                  placeholder="jane@example.com"
+                  className="w-full bg-background border-2 border-border focus:border-primary rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition-colors text-sm"
                   data-testid="modal-email"
                 />
               </div>
 
               {type === "offer" && (
                 <div>
-                  <label className="text-xs text-muted-foreground uppercase tracking-wider mb-2 block">Your Offer ($)</label>
+                  <label htmlFor="modal-offer" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">
+                    Your Offer Amount ($)
+                  </label>
                   <input
+                    id="modal-offer"
                     type="number"
-                    placeholder="Enter your offer amount"
-                    className="w-full bg-background/60 border border-white/10 focus:border-primary rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition-colors text-sm"
+                    placeholder="Enter your offer amount in USD"
+                    className="w-full bg-background border-2 border-border focus:border-primary rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition-colors text-sm"
                   />
+                  <p className="text-xs text-muted-foreground mt-1">Your offer will be reviewed by the owner</p>
                 </div>
               )}
 
               {type === "schedule" && (
                 <div>
-                  <label className="text-xs text-muted-foreground uppercase tracking-wider mb-2 block">Preferred Date</label>
+                  <label htmlFor="modal-date" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">
+                    Your Preferred Viewing Date
+                  </label>
                   <input
+                    id="modal-date"
                     type="date"
-                    className="w-full bg-background/60 border border-white/10 focus:border-primary rounded-xl px-4 py-3 text-foreground outline-none transition-colors text-sm"
+                    min={new Date().toISOString().split("T")[0]}
+                    className="w-full bg-background border-2 border-border focus:border-primary rounded-xl px-4 py-3 text-foreground outline-none transition-colors text-sm"
                   />
                 </div>
               )}
 
               <div>
-                <label className="text-xs text-muted-foreground uppercase tracking-wider mb-2 block">Message</label>
+                <label htmlFor="modal-message" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">
+                  Message
+                </label>
                 <textarea
+                  id="modal-message"
                   value={form.message}
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
-                  rows={4}
-                  placeholder="Tell us more about your interest..."
-                  className="w-full bg-background/60 border border-white/10 focus:border-primary rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition-colors text-sm resize-none"
+                  rows={3}
+                  placeholder="Tell us about yourself and your interest in this property..."
+                  className="w-full bg-background border-2 border-border focus:border-primary rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground outline-none transition-colors text-sm resize-none"
                   data-testid="modal-message"
                 />
               </div>
 
               <Button
                 type="submit"
-                className="w-full rounded-full bg-primary hover:bg-primary/90 text-white font-bold h-12 text-base"
+                className="w-full rounded-xl bg-primary hover:bg-primary/90 text-white font-bold h-12 text-base"
                 data-testid="modal-submit"
               >
-                {type === "contact" ? "Send Message" : type === "schedule" ? "Book Viewing" : "Submit Offer"}
+                {cta}
               </Button>
+              <p className="text-center text-xs text-muted-foreground">
+                <ShieldCheck size={12} className="inline mr-1" />
+                Your details are private and secure
+              </p>
             </form>
           </>
         )}
@@ -165,16 +211,20 @@ function ContactModal({ type, propertyTitle, onClose }: { type: ModalType; prope
 export default function PropertyDetail() {
   const params = useParams<{ id: string }>();
   const [activeModal, setActiveModal] = useState<ModalType>(null);
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  const [saved, setSaved] = useState(false);
 
   const property = properties.find((p) => p.id === params.id);
 
   if (!property) {
     return (
-      <div className="pt-32 text-center min-h-screen">
-        <h2 className="text-3xl font-bold text-foreground mb-4">Property Not Found</h2>
+      <div className="pt-32 text-center min-h-screen bg-background px-6">
+        <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mx-auto mb-6">
+          <MapPin size={32} className="text-muted-foreground" />
+        </div>
+        <h2 className="text-3xl font-bold text-foreground mb-3">Property Not Found</h2>
+        <p className="text-muted-foreground mb-6">This listing may have been removed or is no longer available.</p>
         <Link href="/properties">
-          <Button className="rounded-full bg-primary text-white">Back to Listings</Button>
+          <Button className="rounded-full bg-primary text-white px-8">Browse All Listings</Button>
         </Link>
       </div>
     );
@@ -183,20 +233,21 @@ export default function PropertyDetail() {
   const similar = properties.filter((p) => p.id !== property.id && p.propertyType === property.propertyType).slice(0, 3);
 
   return (
-    <div className="pt-20 min-h-screen">
+    <div className="pt-20 min-h-screen bg-background">
+
       {/* Hero Image */}
-      <div className="relative h-[60vh] overflow-hidden">
+      <div className="relative h-[55vh] overflow-hidden">
         <img
           src={property.image}
           alt={property.title}
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-black/30" />
 
         {/* Back button */}
         <div className="absolute top-6 left-6 z-10">
           <Link href="/properties">
-            <button className="flex items-center gap-2 bg-background/80 backdrop-blur-md border border-white/10 rounded-full px-4 py-2.5 text-sm font-medium text-foreground hover:border-primary/50 transition-all">
+            <button className="flex items-center gap-2 bg-white/90 backdrop-blur-md border border-border rounded-full px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-white shadow-sm transition-all">
               <ArrowLeft size={16} />
               Back to Listings
             </button>
@@ -205,47 +256,69 @@ export default function PropertyDetail() {
 
         {/* Badges */}
         <div className="absolute top-6 right-6 z-10 flex gap-2">
-          <span className="px-4 py-2 text-xs font-bold uppercase tracking-wider bg-background/80 backdrop-blur-md text-foreground rounded-full border border-white/10">
+          <span className={`flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-full shadow-sm ${
+            property.type === "sale" ? "bg-blue-600 text-white" : "bg-amber-500 text-white"
+          }`}>
+            {property.type === "sale" ? <Tag size={12} /> : <Key size={12} />}
             For {property.type === "sale" ? "Sale" : "Rent"}
           </span>
-          <span className="px-4 py-2 text-xs font-bold uppercase tracking-wider bg-primary text-white rounded-full">
+          <span className="px-4 py-2 text-xs font-bold rounded-full bg-white/90 text-foreground border border-border shadow-sm capitalize">
             {property.propertyType}
           </span>
         </div>
       </div>
 
       <div className="container mx-auto px-6 py-10">
+        {/* Breadcrumb */}
+        <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-6" aria-label="Breadcrumb">
+          <a href="/" className="hover:text-primary transition-colors">Home</a>
+          <span>/</span>
+          <a href="/properties" className="hover:text-primary transition-colors">Properties</a>
+          <span>/</span>
+          <span className="text-foreground font-medium line-clamp-1">{property.title}</span>
+        </nav>
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+
           {/* Main Content */}
           <div className="lg:col-span-2">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-              <div className="flex items-start justify-between mb-4">
-                <div>
-                  <h1 className="text-4xl md:text-5xl font-extrabold text-foreground mb-3">{property.title}</h1>
+
+              {/* Title row */}
+              <div className="flex items-start justify-between mb-2">
+                <div className="flex-1 min-w-0 pr-4">
+                  <h1 className="text-3xl md:text-4xl font-extrabold text-foreground mb-2">{property.title}</h1>
                   <div className="flex items-center gap-2 text-muted-foreground">
-                    <MapPin size={16} className="text-primary" />
+                    <MapPin size={15} className="text-primary flex-shrink-0" />
                     <span>{property.city}</span>
                   </div>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-2 flex-shrink-0">
                   <button
-                    onClick={() => setIsWishlisted(!isWishlisted)}
-                    className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all ${
-                      isWishlisted ? "bg-red-500/20 border-red-500/50 text-red-400" : "border-white/10 text-muted-foreground hover:text-foreground"
+                    onClick={() => setSaved(!saved)}
+                    className={`w-10 h-10 rounded-full border-2 flex items-center justify-center transition-all ${
+                      saved ? "bg-red-50 border-red-300 text-red-500" : "border-border text-muted-foreground hover:border-red-300 hover:text-red-400"
                     }`}
+                    aria-label={saved ? "Remove from saved" : "Save this property"}
+                    aria-pressed={saved}
                     data-testid="wishlist-button"
                   >
-                    <Heart size={16} className={isWishlisted ? "fill-current" : ""} />
+                    <Heart size={16} className={saved ? "fill-current" : ""} />
                   </button>
-                  <button className="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
+                  <button
+                    className="w-10 h-10 rounded-full border-2 border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+                    aria-label="Share this property"
+                    onClick={() => navigator.share?.({ title: property.title, url: window.location.href })}
+                  >
                     <Share2 size={16} />
                   </button>
                 </div>
               </div>
 
-              <p className="text-4xl font-black text-primary mb-8">
+              {/* Price */}
+              <p className="text-3xl font-extrabold text-primary mb-8">
                 ${property.price.toLocaleString()}
-                {property.type === "rent" && <span className="text-lg font-normal text-muted-foreground"> /month</span>}
+                {property.type === "rent" && <span className="text-base font-normal text-muted-foreground"> / month</span>}
               </p>
 
               {/* Stats Row */}
@@ -253,10 +326,10 @@ export default function PropertyDetail() {
                 {[
                   { icon: Bed, label: "Bedrooms", value: property.beds },
                   { icon: Bath, label: "Bathrooms", value: property.baths },
-                  { icon: Square, label: "Square Ft", value: `${property.sqft.toLocaleString()} sqft` },
+                  { icon: Square, label: "Area", value: `${property.sqft.toLocaleString()} sq ft` },
                 ].map((s) => (
-                  <div key={s.label} className="bg-card border border-white/5 rounded-2xl p-5 text-center">
-                    <s.icon size={24} className="text-primary mx-auto mb-2" />
+                  <div key={s.label} className="bg-card border border-border rounded-2xl p-5 text-center">
+                    <s.icon size={22} className="text-primary mx-auto mb-2" aria-hidden="true" />
                     <p className="text-2xl font-bold text-foreground">{s.value}</p>
                     <p className="text-sm text-muted-foreground mt-1">{s.label}</p>
                   </div>
@@ -264,75 +337,87 @@ export default function PropertyDetail() {
               </div>
 
               {/* Description */}
-              <div className="mb-10">
-                <h2 className="text-2xl font-bold text-foreground mb-4">About This Property</h2>
-                <p className="text-muted-foreground leading-relaxed text-lg">{property.description}</p>
-              </div>
+              <section className="mb-10" aria-labelledby="desc-heading">
+                <h2 id="desc-heading" className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
+                  <Star size={18} className="text-primary" />
+                  About This Property
+                </h2>
+                <p className="text-muted-foreground leading-relaxed text-base">{property.description}</p>
+              </section>
 
               {/* Amenities */}
-              <div className="mb-10">
-                <h2 className="text-2xl font-bold text-foreground mb-6">Features & Amenities</h2>
+              <section className="mb-10" aria-labelledby="amenities-heading">
+                <h2 id="amenities-heading" className="text-xl font-bold text-foreground mb-5 flex items-center gap-2">
+                  <ShieldCheck size={18} className="text-primary" />
+                  Features & Amenities
+                </h2>
                 <div className="grid grid-cols-2 gap-3">
-                  {amenities.map((a) => (
-                    <div key={a} className="flex items-center gap-3 text-muted-foreground">
-                      <div className="w-2 h-2 rounded-full bg-primary flex-shrink-0" />
-                      {a}
+                  {AMENITIES.map((a) => (
+                    <div key={a.label} className="flex items-center gap-3 bg-card border border-border rounded-xl px-4 py-3 text-sm text-foreground">
+                      <span aria-hidden="true">{a.icon}</span>
+                      {a.label}
                     </div>
                   ))}
                 </div>
-              </div>
+              </section>
 
-              {/* Map Placeholder */}
-              <div className="mb-10">
-                <h2 className="text-2xl font-bold text-foreground mb-4">Location</h2>
-                <div className="h-56 bg-card border border-white/10 rounded-2xl flex items-center justify-center">
+              {/* Location placeholder */}
+              <section className="mb-10" aria-labelledby="location-heading">
+                <h2 id="location-heading" className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
+                  <MapPin size={18} className="text-primary" />
+                  Location
+                </h2>
+                <div className="h-52 bg-muted border border-border rounded-2xl flex items-center justify-center">
                   <div className="text-center">
-                    <MapPin size={40} className="text-primary mx-auto mb-3" />
+                    <MapPin size={36} className="text-primary mx-auto mb-3" aria-hidden="true" />
                     <p className="text-foreground font-semibold">{property.city}</p>
-                    <p className="text-muted-foreground text-sm">Interactive map available at viewing</p>
+                    <p className="text-muted-foreground text-sm mt-1">Full address is shared when you book a viewing</p>
                   </div>
                 </div>
-              </div>
+              </section>
+
             </motion.div>
           </div>
 
-          {/* Sidebar Actions */}
+          {/* Sidebar */}
           <div className="lg:col-span-1">
             <motion.div
-              className="sticky top-28 bg-card border border-white/5 rounded-3xl p-8"
+              className="sticky top-28 bg-card border border-border rounded-3xl p-7 shadow-sm"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.2 }}
+              transition={{ delay: 0.15 }}
             >
-              <p className="text-muted-foreground text-sm mb-2">Listed Price</p>
-              <p className="text-4xl font-black text-foreground mb-8">
+              <p className="text-muted-foreground text-sm mb-1">Listed Price</p>
+              <p className="text-3xl font-extrabold text-foreground mb-1">
                 ${property.price.toLocaleString()}
-                {property.type === "rent" && <span className="text-base font-normal text-muted-foreground"> /mo</span>}
               </p>
+              {property.type === "rent" && (
+                <p className="text-sm text-muted-foreground mb-6">per month</p>
+              )}
 
-              <div className="space-y-3 mb-8">
+              <div className="space-y-3 mb-7 mt-6">
                 <Button
                   onClick={() => setActiveModal("contact")}
-                  className="w-full rounded-full bg-primary hover:bg-primary/90 text-white font-bold h-12 flex items-center gap-2 justify-center"
+                  className="w-full rounded-xl bg-primary hover:bg-primary/90 text-white font-bold h-12 flex items-center gap-2 justify-center shadow-sm"
                   data-testid="contact-owner-btn"
                 >
                   <Phone size={16} />
-                  Contact Owner
+                  Contact the Owner
                 </Button>
                 <Button
                   onClick={() => setActiveModal("schedule")}
                   variant="outline"
-                  className="w-full rounded-full border-white/20 text-foreground hover:bg-white/5 font-bold h-12 flex items-center gap-2 justify-center"
+                  className="w-full rounded-xl border-2 border-border text-foreground hover:bg-muted font-bold h-12 flex items-center gap-2 justify-center"
                   data-testid="schedule-viewing-btn"
                 >
                   <Calendar size={16} />
-                  Schedule Viewing
+                  Schedule a Viewing
                 </Button>
                 {property.type === "sale" && (
                   <Button
                     onClick={() => setActiveModal("offer")}
                     variant="outline"
-                    className="w-full rounded-full border-primary/40 text-primary hover:bg-primary/10 font-bold h-12 flex items-center gap-2 justify-center"
+                    className="w-full rounded-xl border-2 border-primary/30 text-primary hover:bg-primary/5 font-bold h-12 flex items-center gap-2 justify-center"
                     data-testid="make-offer-btn"
                   >
                     <DollarSign size={16} />
@@ -341,14 +426,18 @@ export default function PropertyDetail() {
                 )}
               </div>
 
-              <div className="border-t border-white/5 pt-6 space-y-3">
+              <div className="border-t border-border pt-5 space-y-3">
                 <div className="flex items-center gap-3 text-sm">
-                  <Mail size={16} className="text-primary" />
+                  <Mail size={15} className="text-primary flex-shrink-0" />
                   <span className="text-muted-foreground">info@propvault.com</span>
                 </div>
                 <div className="flex items-center gap-3 text-sm">
-                  <Phone size={16} className="text-primary" />
+                  <Phone size={15} className="text-primary flex-shrink-0" />
                   <span className="text-muted-foreground">+1 (800) PROPVAULT</span>
+                </div>
+                <div className="flex items-center gap-2 mt-3 text-xs text-muted-foreground bg-muted rounded-xl p-3">
+                  <ShieldCheck size={14} className="text-green-600 flex-shrink-0" />
+                  All enquiries are secure and private
                 </div>
               </div>
             </motion.div>
@@ -357,11 +446,11 @@ export default function PropertyDetail() {
 
         {/* Similar Properties */}
         {similar.length > 0 && (
-          <div className="mt-16 pt-16 border-t border-white/5">
-            <h2 className="text-3xl font-extrabold text-foreground mb-8">Similar Properties</h2>
+          <div className="mt-16 pt-12 border-t border-border">
+            <h2 className="text-2xl font-extrabold text-foreground mb-8">Similar Properties</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {similar.map((p) => (
-                <PropertyCard key={p.id} property={p} />
+              {similar.map((p, i) => (
+                <PropertyCard key={p.id} property={p} index={i} />
               ))}
             </div>
           </div>
