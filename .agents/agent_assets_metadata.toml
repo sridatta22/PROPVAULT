@@ -1,0 +1,62 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "lMoYOZT76u7Kzk-F-Uqyc"
+uri = "file://artifacts/realty/src/assets/images/hero.png"
+type = "image"
+title = "Hero background"
+
+[[generated]]
+id = "O-uB4CgDMGEQ9Vo4FUqOw"
+uri = "file://artifacts/realty/src/assets/images/apartment.png"
+type = "image"
+title = "Modern apartment"
+
+[[generated]]
+id = "8WoflGu5WMKMKWi9WzgyP"
+uri = "file://artifacts/realty/src/assets/images/villa.png"
+type = "image"
+title = "Beachfront villa"
+
+[[generated]]
+id = "f2iQSVBfAhSAQ0rZsKASC"
+uri = "file://artifacts/realty/src/assets/images/penthouse.png"
+type = "image"
+title = "Urban penthouse"
+
+[[generated]]
+id = "FRN255MST5pA6SbgeNLZI"
+uri = "file://artifacts/realty/src/assets/images/suburban.png"
+type = "image"
+title = "Suburban family home"
+
+[[generated]]
+id = "c8BACawYiZj2eArzVHFTj"
+uri = "file://artifacts/realty/src/assets/images/cabin.png"
+type = "image"
+title = "Mountain cabin"
+
+[[generated]]
+id = "tAwdfJ19M66_owm_tOKvT"
+uri = "file://artifacts/realty/src/assets/images/townhouse.png"
+type = "image"
+title = "City townhouse"
+
+[[generated]]
+id = "mJiQ244tuJ0A7TgurEfQ3"
+uri = "file://artifacts/realty/src/assets/images/avatar1.png"
+type = "image"
+title = "Avatar 1"
+
+[[generated]]
+id = "Y6TahwQI1Z83_i27ac7WE"
+uri = "file://artifacts/realty/src/assets/images/avatar2.png"
+type = "image"
+title = "Avatar 2"
+
+[[generated]]
+id = "JhBqFF5x7qteBFyfMd29M"
+uri = "file://artifacts/realty/src/assets/images/avatar3.png"
+type = "image"
+title = "Avatar 3"

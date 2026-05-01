@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "PropVault — Real Estate"
+version = "1.0.0"
+id = "artifacts/realty"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22411
+
+[services.development]
+run = "pnpm --filter @workspace/realty run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/realty", "run", "build" ]
+publicDir = "artifacts/realty/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22411"
+BASE_PATH = "/"
