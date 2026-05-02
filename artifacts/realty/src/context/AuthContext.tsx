@@ -16,6 +16,7 @@ interface AuthContextValue {
   signOut: () => void;
   toggleSavedProperty: (propertyId: string) => void;
   isPropertySaved: (propertyId: string) => boolean;
+  updateProfile: (data: { name?: string; password?: string; currentPassword?: string }) => Promise<{ success: boolean; error?: string }>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -81,6 +82,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     persist(null);
   }
 
+  async function updateProfile(data: { name?: string; password?: string; currentPassword?: string }) {
+    if (!user) return { success: false, error: "Not signed in." };
+    await new Promise((r) => setTimeout(r, 600));
+    const key = `propvault_account_${user.email}`;
+    const account = JSON.parse(localStorage.getItem(key) || "{}");
+
+    if (data.password) {
+      if (!data.currentPassword) return { success: false, error: "Please enter your current password." };
+      if (account.password !== data.currentPassword) return { success: false, error: "Current password is incorrect." };
+      if (data.password.length < 6) return { success: false, error: "New password must be at least 6 characters." };
+      account.password = data.password;
+    }
+
+    if (data.name) {
+      if (!data.name.trim()) return { success: false, error: "Name cannot be empty." };
+      account.name = data.name.trim();
+    }
+
+    localStorage.setItem(key, JSON.stringify(account));
+    const updated = { ...user, name: account.name };
+    persist(updated);
+    return { success: true };
+  }
+
   function toggleSavedProperty(propertyId: string) {
     if (!user) return;
     const saved = user.savedProperties.includes(propertyId)
@@ -99,7 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, signIn, signUp, signOut, toggleSavedProperty, isPropertySaved }}>
+    <AuthContext.Provider value={{ user, isLoading, signIn, signUp, signOut, toggleSavedProperty, isPropertySaved, updateProfile }}>
       {children}
     </AuthContext.Provider>
   );
