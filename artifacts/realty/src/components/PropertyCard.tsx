@@ -1,9 +1,9 @@
-import { useState } from "react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { Bed, Bath, Square, MapPin, Heart, Tag, Key, Home, Building, Mountain, Trees, Hotel } from "lucide-react";
 import { Property, PropertyType } from "@/types";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/context/AuthContext";
 
 interface PropertyCardProps {
   property: Property;
@@ -48,7 +48,8 @@ function formatPrice(price: number, type: "sale" | "rent") {
 }
 
 export function PropertyCard({ property, index = 0 }: PropertyCardProps) {
-  const [saved, setSaved] = useState(false);
+  const { user, toggleSavedProperty, isPropertySaved } = useAuth();
+  const saved = isPropertySaved(property.id);
   const TypeIcon = propertyTypeIcons[property.propertyType] || Home;
 
   return (
@@ -73,9 +74,10 @@ export function PropertyCard({ property, index = 0 }: PropertyCardProps) {
 
         {/* Save button — top right */}
         <button
-          onClick={(e) => { e.preventDefault(); setSaved(!saved); }}
+          onClick={(e) => { e.preventDefault(); if (user) toggleSavedProperty(property.id); }}
           aria-label={saved ? "Remove from saved properties" : "Save this property"}
           aria-pressed={saved}
+          title={!user ? "Sign in to save properties" : undefined}
           className={`absolute top-3 right-3 z-10 w-9 h-9 rounded-full flex items-center justify-center border-2 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
             saved
               ? "bg-red-500 border-red-500 text-white shadow-md scale-110"

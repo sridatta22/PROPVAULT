@@ -62,7 +62,7 @@ function UserMenu({ onSignOut }: { onSignOut: () => void }) {
 
             <div className="py-1">
               <Link
-                href="/properties"
+                href="/saved"
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-muted transition-colors"
                 role="menuitem"

@@ -8,6 +8,7 @@ import Properties from "@/pages/Properties";
 import PropertyDetail from "@/pages/PropertyDetail";
 import Sell from "@/pages/Sell";
 import About from "@/pages/About";
+import SavedProperties from "@/pages/SavedProperties";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ChatBot } from "@/components/ChatBot";
@@ -26,6 +27,7 @@ function Router() {
           <Route path="/property/:id" component={PropertyDetail} />
           <Route path="/sell" component={Sell} />
           <Route path="/about" component={About} />
+          <Route path="/saved" component={SavedProperties} />
           <Route component={NotFound} />
         </Switch>
       </main>
