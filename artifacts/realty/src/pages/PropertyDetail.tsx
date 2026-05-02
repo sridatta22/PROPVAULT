@@ -10,6 +10,7 @@ import { PriceAlertModal } from "@/components/PriceAlertModal";
 import { usePriceAlerts } from "@/context/PriceAlertContext";
 import { useAuth } from "@/context/AuthContext";
 import { NeighborhoodInsights } from "@/components/NeighborhoodInsights";
+import { VirtualTourModal, VirtualTourButton } from "@/components/VirtualTour";
 
 type ModalType = "contact" | "schedule" | "offer" | null;
 
@@ -217,6 +218,7 @@ export default function PropertyDetail() {
   const params = useParams<{ id: string }>();
   const [activeModal, setActiveModal] = useState<ModalType>(null);
   const [alertOpen, setAlertOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
   const { user, toggleSavedProperty, isPropertySaved } = useAuth();
   const { getAlertForProperty } = usePriceAlerts();
 
@@ -272,6 +274,11 @@ export default function PropertyDetail() {
           <span className="px-4 py-2 text-xs font-bold rounded-full bg-white/90 text-foreground border border-border shadow-sm capitalize">
             {property.propertyType}
           </span>
+        </div>
+
+        {/* Virtual Tour button — bottom-left of hero */}
+        <div className="absolute bottom-6 left-6 z-10">
+          <VirtualTourButton onClick={() => setTourOpen(true)} />
         </div>
       </div>
 
@@ -508,6 +515,18 @@ export default function PropertyDetail() {
             currentPrice={property.price}
             listingType={property.type}
             onClose={() => setAlertOpen(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Virtual Tour Modal */}
+      <AnimatePresence>
+        {tourOpen && (
+          <VirtualTourModal
+            propertyType={property.propertyType}
+            propertyTitle={property.title}
+            heroImage={property.image}
+            onClose={() => setTourOpen(false)}
           />
         )}
       </AnimatePresence>
