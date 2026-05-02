@@ -8,10 +8,10 @@ import { AuthModal } from "@/components/AuthModal";
 import { usePriceAlerts } from "@/context/PriceAlertContext";
 
 const navLinks = [
-  { name: "Buy a Home", href: "/properties?type=sale", icon: Home, short: "Buy" },
+  { name: "Buy", href: "/properties?type=sale", icon: Home, short: "Buy" },
   { name: "Rent", href: "/properties?type=rent", icon: Key, short: "Rent" },
-  { name: "All Listings", href: "/properties", icon: TrendingUp, short: "Properties" },
-  { name: "About Us", href: "/about", icon: Info, short: "About" },
+  { name: "Market", href: "/market", icon: TrendingUp, short: "Market" },
+  { name: "About", href: "/about", icon: Info, short: "About" },
 ];
 
 function UserMenu({ onSignOut }: { onSignOut: () => void }) {

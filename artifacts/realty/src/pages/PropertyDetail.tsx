@@ -11,6 +11,7 @@ import { usePriceAlerts } from "@/context/PriceAlertContext";
 import { useAuth } from "@/context/AuthContext";
 import { NeighborhoodInsights } from "@/components/NeighborhoodInsights";
 import { VirtualTourModal, VirtualTourButton } from "@/components/VirtualTour";
+import { useRecentlyViewed } from "@/context/RecentlyViewedContext";
 
 type ModalType = "contact" | "schedule" | "offer" | null;
 
@@ -221,8 +222,11 @@ export default function PropertyDetail() {
   const [tourOpen, setTourOpen] = useState(false);
   const { user, toggleSavedProperty, isPropertySaved } = useAuth();
   const { getAlertForProperty } = usePriceAlerts();
+  const { addViewed } = useRecentlyViewed();
 
   const property = properties.find((p) => p.id === params.id);
+
+  useState(() => { if (property) addViewed(property.id); });
 
   if (!property) {
     return (

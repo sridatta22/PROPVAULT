@@ -10,11 +10,14 @@ import Sell from "@/pages/Sell";
 import About from "@/pages/About";
 import SavedProperties from "@/pages/SavedProperties";
 import UserProfile from "@/pages/UserProfile";
+import ListProperty from "@/pages/ListProperty";
+import MarketInsights from "@/pages/MarketInsights";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ChatBot } from "@/components/ChatBot";
 import { AuthProvider } from "@/context/AuthContext";
 import { PriceAlertProvider } from "@/context/PriceAlertContext";
+import { RecentlyViewedProvider } from "@/context/RecentlyViewedContext";
 import { NotificationBanner } from "@/components/NotificationBanner";
 
 const queryClient = new QueryClient();
@@ -32,6 +35,8 @@ function Router() {
           <Route path="/about" component={About} />
           <Route path="/saved" component={SavedProperties} />
           <Route path="/profile" component={UserProfile} />
+          <Route path="/list-property" component={ListProperty} />
+          <Route path="/market" component={MarketInsights} />
           <Route component={NotFound} />
         </Switch>
       </main>
@@ -47,11 +52,13 @@ function App() {
       <TooltipProvider>
         <AuthProvider>
           <PriceAlertProvider>
-            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-              <Router />
-            </WouterRouter>
-            <NotificationBanner />
-            <Toaster />
+            <RecentlyViewedProvider>
+              <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+                <Router />
+              </WouterRouter>
+              <NotificationBanner />
+              <Toaster />
+            </RecentlyViewedProvider>
           </PriceAlertProvider>
         </AuthProvider>
       </TooltipProvider>

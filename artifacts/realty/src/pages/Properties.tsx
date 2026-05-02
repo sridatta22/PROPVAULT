@@ -57,6 +57,8 @@ export default function Properties() {
   );
   const [searchQ, setSearchQ] = useState(searchParams.get("q") || "");
   const [minBeds, setMinBeds] = useState("0");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
   const [sortBy, setSortBy] = useState<SortKey>("default");
   const [showFilters, setShowFilters] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
@@ -68,6 +70,8 @@ export default function Properties() {
       if (propType !== "all" && p.propertyType !== propType) return false;
       if (searchQ && !p.city.toLowerCase().includes(searchQ.toLowerCase()) && !p.title.toLowerCase().includes(searchQ.toLowerCase())) return false;
       if (minBeds !== "0" && p.beds < Number(minBeds)) return false;
+      if (minPrice && p.price < Number(minPrice.replace(/,/g, ""))) return false;
+      if (maxPrice && p.price > Number(maxPrice.replace(/,/g, ""))) return false;
       return true;
     });
 
@@ -78,15 +82,17 @@ export default function Properties() {
       case "sqft_desc": result = [...result].sort((a, b) => b.sqft - a.sqft); break;
     }
     return result;
-  }, [listingType, propType, searchQ, minBeds, sortBy]);
+  }, [listingType, propType, searchQ, minBeds, minPrice, maxPrice, sortBy]);
 
-  const hasFilters = listingType !== "all" || propType !== "all" || searchQ || minBeds !== "0";
+  const hasFilters = listingType !== "all" || propType !== "all" || searchQ !== "" || minBeds !== "0" || minPrice !== "" || maxPrice !== "";
 
   function clearAll() {
     setListingType("all");
     setPropType("all");
     setSearchQ("");
     setMinBeds("0");
+    setMinPrice("");
+    setMaxPrice("");
     setSortBy("default");
   }
 
@@ -271,6 +277,33 @@ export default function Properties() {
                         {pt.label}
                       </button>
                     ))}
+                  </div>
+
+                  <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wider mb-3">Price Range</p>
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="relative flex-1">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm font-bold">$</span>
+                      <input
+                        type="text"
+                        placeholder="Min price"
+                        value={minPrice}
+                        onChange={(e) => setMinPrice(e.target.value.replace(/[^0-9]/g, ""))}
+                        className="w-full bg-background border-2 border-border focus:border-primary rounded-xl pl-7 pr-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors"
+                        aria-label="Minimum price"
+                      />
+                    </div>
+                    <span className="text-muted-foreground font-bold">—</span>
+                    <div className="relative flex-1">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm font-bold">$</span>
+                      <input
+                        type="text"
+                        placeholder="Max price"
+                        value={maxPrice}
+                        onChange={(e) => setMaxPrice(e.target.value.replace(/[^0-9]/g, ""))}
+                        className="w-full bg-background border-2 border-border focus:border-primary rounded-xl pl-7 pr-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors"
+                        aria-label="Maximum price"
+                      />
+                    </div>
                   </div>
 
                   <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wider mb-3">Minimum Bedrooms</p>

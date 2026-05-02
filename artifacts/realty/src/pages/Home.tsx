@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import { motion } from "framer-motion";
-import { Search, MapPin, Tag, Key, Shield, Star, ArrowRight, ChevronRight, Home as HomeIcon, Building, Mountain, Hotel, Trees, Plus } from "lucide-react";
+import { Search, MapPin, Tag, Key, Shield, Star, ArrowRight, ChevronRight, Home as HomeIcon, Building, Mountain, Hotel, Trees, Plus, History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PropertyCard } from "@/components/PropertyCard";
 import { properties } from "@/data/properties";
 import { heroImg, avatar1Img, avatar2Img, avatar3Img } from "@/assets/images";
+import { useRecentlyViewed } from "@/context/RecentlyViewedContext";
 
 const SEARCH_TABS = [
   { id: "sale", label: "Buy a Home", icon: Tag },
@@ -73,6 +74,8 @@ function AnimatedCounter({ to, suffix = "", prefix = "" }: { to: number; suffix?
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<"sale" | "rent" | "sell">("sale");
+  const { recentlyViewed } = useRecentlyViewed();
+  const recentProps = recentlyViewed.map((id) => properties.find((p) => p.id === id)).filter(Boolean) as typeof properties;
   const [searchQuery, setSearchQuery] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [, navigate] = useLocation();
@@ -379,6 +382,42 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ── RECENTLY VIEWED ── */}
+      {recentProps.length > 0 && (
+        <section className="py-16 px-6 bg-background" aria-labelledby="recently-heading">
+          <div className="container mx-auto">
+            <div className="flex items-center justify-between mb-8">
+              <div>
+                <p className="text-primary font-semibold uppercase tracking-wider text-xs mb-1 flex items-center gap-1.5">
+                  <History size={12} /> Your Activity
+                </p>
+                <h2 id="recently-heading" className="text-2xl md:text-3xl font-extrabold text-foreground">
+                  Recently Viewed
+                </h2>
+              </div>
+              <Link href="/properties">
+                <button className="text-sm font-bold text-primary hover:text-primary/80 flex items-center gap-1 transition-colors">
+                  Browse all <ChevronRight size={14} />
+                </button>
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {recentProps.map((p, i) => (
+                <motion.div
+                  key={p.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.08 }}
+                >
+                  <PropertyCard property={p} />
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* ── CTA BAND ── */}
       <section className="py-20 px-6 bg-primary" aria-labelledby="cta-heading">
         <div className="container mx-auto text-center max-w-3xl">
@@ -399,7 +438,7 @@ export default function Home() {
                   Browse All Properties
                 </Button>
               </Link>
-              <Link href="/sell">
+              <Link href="/list-property">
                 <Button variant="outline" className="rounded-full border-white/40 text-white hover:bg-white/10 font-bold px-10 h-13 text-base">
                   List My Property
                 </Button>
