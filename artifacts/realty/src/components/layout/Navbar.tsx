@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Home, TrendingUp, Key, Info, Plus, LogOut, Heart, ChevronDown, User } from "lucide-react";
+import { Menu, X, Home, TrendingUp, Key, Info, Plus, LogOut, Heart, ChevronDown, User, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth, getInitials } from "@/context/AuthContext";
 import { AuthModal } from "@/components/AuthModal";
+import { usePriceAlerts } from "@/context/PriceAlertContext";
 
 const navLinks = [
   { name: "Buy a Home", href: "/properties?type=sale", icon: Home, short: "Buy" },
@@ -110,6 +111,8 @@ export function Navbar() {
   const [authModal, setAuthModal] = useState<null | "signin" | "signup">(null);
   const [location] = useLocation();
   const { user, signOut } = useAuth();
+  const { alerts, notifications } = usePriceAlerts();
+  const unreadCount = notifications.length;
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 60);
@@ -165,6 +168,25 @@ export function Navbar() {
           <div className="hidden md:flex items-center gap-2 flex-shrink-0">
             {user ? (
               <>
+                {/* Bell with unread count */}
+                <Link href="/saved">
+                  <div className="relative">
+                    <button
+                      className="w-9 h-9 rounded-full border-2 border-border bg-card hover:border-amber-400 hover:bg-amber-50 flex items-center justify-center transition-all"
+                      aria-label={`Price alerts${unreadCount > 0 ? `, ${unreadCount} new` : ""}`}
+                    >
+                      <Bell size={16} className={unreadCount > 0 ? "text-amber-500 fill-amber-500" : "text-muted-foreground"} />
+                    </button>
+                    {unreadCount > 0 && (
+                      <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-[10px] font-extrabold text-white flex items-center justify-center border border-white">
+                        {unreadCount > 9 ? "9+" : unreadCount}
+                      </span>
+                    )}
+                    {alerts.length > 0 && unreadCount === 0 && (
+                      <span className="absolute -top-1 -right-1 w-3 h-3 bg-amber-400 rounded-full border border-white" />
+                    )}
+                  </div>
+                </Link>
                 <Link href="/sell">
                   <Button variant="outline" className="rounded-full border-border text-foreground hover:bg-muted font-semibold px-5 h-9 text-sm flex items-center gap-1.5">
                     <Plus size={14} />

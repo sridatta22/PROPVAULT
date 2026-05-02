@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { useParams, Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { Bed, Bath, Square, MapPin, ArrowLeft, X, Phone, Mail, Calendar, DollarSign, Heart, Share2, CheckCircle, Tag, Key, Star, ShieldCheck } from "lucide-react";
+import { Bed, Bath, Square, MapPin, ArrowLeft, X, Phone, Mail, Calendar, DollarSign, Heart, Share2, CheckCircle, Tag, Key, Star, ShieldCheck, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { properties } from "@/data/properties";
 import { PropertyCard } from "@/components/PropertyCard";
 import { MortgageCalculator } from "@/components/MortgageCalculator";
+import { PriceAlertModal } from "@/components/PriceAlertModal";
+import { usePriceAlerts } from "@/context/PriceAlertContext";
+import { useAuth } from "@/context/AuthContext";
 
 type ModalType = "contact" | "schedule" | "offer" | null;
 
@@ -212,7 +215,9 @@ function ContactModal({ type, propertyTitle, onClose }: { type: ModalType; prope
 export default function PropertyDetail() {
   const params = useParams<{ id: string }>();
   const [activeModal, setActiveModal] = useState<ModalType>(null);
-  const [saved, setSaved] = useState(false);
+  const [alertOpen, setAlertOpen] = useState(false);
+  const { user, toggleSavedProperty, isPropertySaved } = useAuth();
+  const { getAlertForProperty } = usePriceAlerts();
 
   const property = properties.find((p) => p.id === params.id);
 
@@ -296,15 +301,16 @@ export default function PropertyDetail() {
                 </div>
                 <div className="flex gap-2 flex-shrink-0">
                   <button
-                    onClick={() => setSaved(!saved)}
+                    onClick={() => { if (user) toggleSavedProperty(property.id); }}
+                    title={!user ? "Sign in to save properties" : undefined}
                     className={`w-10 h-10 rounded-full border-2 flex items-center justify-center transition-all ${
-                      saved ? "bg-red-50 border-red-300 text-red-500" : "border-border text-muted-foreground hover:border-red-300 hover:text-red-400"
+                      isPropertySaved(property.id) ? "bg-red-50 border-red-300 text-red-500" : "border-border text-muted-foreground hover:border-red-300 hover:text-red-400"
                     }`}
-                    aria-label={saved ? "Remove from saved" : "Save this property"}
-                    aria-pressed={saved}
+                    aria-label={isPropertySaved(property.id) ? "Remove from saved" : "Save this property"}
+                    aria-pressed={isPropertySaved(property.id)}
                     data-testid="wishlist-button"
                   >
-                    <Heart size={16} className={saved ? "fill-current" : ""} />
+                    <Heart size={16} className={isPropertySaved(property.id) ? "fill-current" : ""} />
                   </button>
                   <button
                     className="w-10 h-10 rounded-full border-2 border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
@@ -431,6 +437,19 @@ export default function PropertyDetail() {
                     Make an Offer
                   </Button>
                 )}
+                <Button
+                  onClick={() => setAlertOpen(true)}
+                  variant="outline"
+                  className={`w-full rounded-xl border-2 font-bold h-12 flex items-center gap-2 justify-center transition-all ${
+                    getAlertForProperty(property.id)
+                      ? "border-amber-400 text-amber-600 bg-amber-50 hover:bg-amber-100"
+                      : "border-border text-foreground hover:bg-muted"
+                  }`}
+                  data-testid="set-price-alert-btn"
+                >
+                  <Bell size={16} className={getAlertForProperty(property.id) ? "fill-amber-500 text-amber-500" : ""} />
+                  {getAlertForProperty(property.id) ? "Alert Active" : "Set Price Alert"}
+                </Button>
               </div>
 
               <div className="border-t border-border pt-5 space-y-3">
@@ -464,13 +483,27 @@ export default function PropertyDetail() {
         )}
       </div>
 
-      {/* Modal */}
+      {/* Contact / Schedule / Offer Modal */}
       <AnimatePresence>
         {activeModal && (
           <ContactModal
             type={activeModal}
             propertyTitle={property.title}
             onClose={() => setActiveModal(null)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Price Alert Modal */}
+      <AnimatePresence>
+        {alertOpen && (
+          <PriceAlertModal
+            propertyId={property.id}
+            propertyTitle={property.title}
+            propertyImage={property.image}
+            currentPrice={property.price}
+            listingType={property.type}
+            onClose={() => setAlertOpen(false)}
           />
         )}
       </AnimatePresence>

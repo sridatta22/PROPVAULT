@@ -13,6 +13,8 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ChatBot } from "@/components/ChatBot";
 import { AuthProvider } from "@/context/AuthContext";
+import { PriceAlertProvider } from "@/context/PriceAlertContext";
+import { NotificationBanner } from "@/components/NotificationBanner";
 
 const queryClient = new QueryClient();
 
@@ -42,10 +44,13 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <AuthProvider>
-          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-            <Router />
-          </WouterRouter>
-          <Toaster />
+          <PriceAlertProvider>
+            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+              <Router />
+            </WouterRouter>
+            <NotificationBanner />
+            <Toaster />
+          </PriceAlertProvider>
         </AuthProvider>
       </TooltipProvider>
     </QueryClientProvider>
