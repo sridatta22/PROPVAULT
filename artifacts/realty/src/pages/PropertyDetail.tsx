@@ -9,6 +9,7 @@ import { MortgageCalculator } from "@/components/MortgageCalculator";
 import { PriceAlertModal } from "@/components/PriceAlertModal";
 import { usePriceAlerts } from "@/context/PriceAlertContext";
 import { useAuth } from "@/context/AuthContext";
+import { NeighborhoodInsights } from "@/components/NeighborhoodInsights";
 
 type ModalType = "contact" | "schedule" | "offer" | null;
 
@@ -382,6 +383,9 @@ export default function PropertyDetail() {
                   </div>
                 </div>
               </section>
+
+              {/* Neighborhood Insights */}
+              <NeighborhoodInsights city={property.city} />
 
               {/* Mortgage / Affordability Calculator */}
               <MortgageCalculator
